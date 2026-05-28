@@ -17,7 +17,7 @@
 ## Просмотр презентации
 
 Презентация доступна по следующей ссылке:
-[https://avechkanov.github.io/presentation-js-decorators](https://avechkanov.github.io/presentation-js-decorators)
+[https://hydrock.github.io/presentation-js-decorators](https://hydrock.github.io/presentation-js-decorators)
 
 ## Использование
 
