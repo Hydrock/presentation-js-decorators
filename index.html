@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Процессы и потоки в Node.js</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/theme/black.min.css">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/plugin/highlight/monokai.min.css">
+    <style>
+        .reveal h1,
+        .reveal h2,
+        .reveal h3 {
+            text-transform: none;
+        }
+
+        .reveal pre code {
+            font-size: 0.65em;
+            line-height: 1.2;
+        }
+
+        .reveal table {
+            font-size: 0.6em;
+        }
+
+        .reveal table th,
+        .reveal table td {
+            padding: 0.15em 0.3em;
+            border: 1px solid #555;
+        }
+
+        .reveal .highlight {
+            color: #42affa;
+        }
+
+        .reveal .two-columns {
+            display: flex;
+            gap: 1.5em;
+        }
+
+        .reveal .two-columns>* {
+            flex: 1;
+        }
+
+        .small-code pre code {
+            font-size: 0.55em;
+        }
+
+        .reveal section {
+            font-size: 0.75em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="reveal">
+        <div class="slides">
+            <section>
+                <h1>Декораторы в JavaScript</h1>
+                <p>История стандартов и современное применение</p>
+            </section>
+
+            <section>
+                <h2>Содержание</h2>
+                <ol>
+                    <li>Введение в декораторы</li>
+                    <li>История стандартов декораторов</li>
+                    <li>Декораторы в ES6/ES2015</li>
+                    <li>Декораторы в ES2016-ES2019</li>
+                    <li>Современный стандарт декораторов (Stage 3)</li>
+                    <li>Декораторы в TypeScript</li>
+                    <li>Примеры использования</li>
+                    <li>Заключение</li>
+                </ol>
+            </section>
+
+            <section>
+                <h2>Введение в декораторы</h2>
+                <p>Декораторы - это специальные функции, которые позволяют изменять или расширять поведение классов, методов, свойств и параметров</p>
+                <p>Используются для:</p>
+                <ul>
+                    <li>Добавления метаданных</li>
+                    <li>Модификации поведения функций и классов</li>
+                    <li>Реализации паттернов проектирования</li>
+                    <li>Валидации данных</li>
+                    <li>Логирования и трассировки</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>История стандартов декораторов</h2>
+                <p>Разработка декораторов в JavaScript прошла несколько этапов:</p>
+                <ul>
+                    <li><strong>2014</strong> - Начало работы над декораторами в ES7</li>
+                    <li><strong>2015-2016</strong> - Разработка разных предложений</li>
+                    <li><strong>2016</strong> - Pre-ES2016 Draft</li>
+                    <li><strong>2017</strong> - ES2017</li>
+                    <li><strong>2018-2019</strong> - Развитие и обновление</li>
+                    <li><strong>2020+</strong> - Современный стандарт</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Декораторы в ES6/ES2015</h2>
+                <p>В ES6/ES2015 не было нативной поддержки декораторов. Однако существовала поддержка через транспиляцию</p>
+                <p>Использовались библиотеки:</p>
+                <ul>
+                    <li>ES6 Decorators (базовая реализация)</li>
+                    <li>Babel с плагином для декораторов</li>
+                </ul>
+                <pre><code class="javascript">function readonly(target, name, descriptor) {
+  descriptor.writable = false;
+  return descriptor;
+}
+
+class Person {
+  @readonly
+  name = "John";
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Декораторы в ES2016-ES2019</h2>
+                <p>В этот период шло активное развитие спецификации декораторов</p>
+                <p>Различные предложения:</p>
+                <ul>
+                    <li>Декораторы классов</li>
+                    <li>Декораторы методов</li>
+                    <li>Декораторы свойств</li>
+                    <li>Декораторы параметров</li>
+                </ul>
+                <p>Основной стандарт был определен в спецификации TC39</p>
+            </section>
+
+            <section>
+                <h2>Современный стандарт декораторов (Stage 3)</h2>
+                <p>С 2020 года декораторы находятся на этапе Stage 3 (доступен в TypeScript, но не в стандартном JS)</p>
+                <p>Реализация:</p>
+                <ul>
+                    <li>Декораторы классов</li>
+                    <li>Декораторы методов</li>
+                    <li>Декораторы свойств</li>
+                    <li>Декораторы параметров</li>
+                </ul>
+                <p>Синтаксис:</p>
+                <pre><code class="javascript">@decorator
+class MyClass {
+  @decorator
+  method() {}
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Как работают декораторы</h2>
+                <p>Декораторы являются функциями, которые принимают аргументы в зависимости от контекста:</p>
+                <ul>
+                    <li>Для классов: (target) - конструктор класса</li>
+                    <li>Для методов: (target, propertyKey, descriptor)</li>
+                    <li>Для свойств: (target, propertyKey)</li>
+                    <li>Для параметров: (target, propertyKey, parameterIndex)</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Примеры декораторов</h2>
+                <p>Простой декоратор класса:</p>
+                <pre><code class="javascript">function sealed(constructor) {
+  Object.seal(constructor);
+  Object.seal(constructor.prototype);
+}
+
+@sealed
+class MyClass {
+  // ...
+}</code></pre>
+                <p>Декоратор метода:</p>
+                <pre><code class="javascript">function log(target, propertyKey, descriptor) {
+  const method = descriptor.value;
+  descriptor.value = function(...args) {
+    console.log(`Вызов метода ${propertyKey}`);
+    return method.apply(this, args);
+  };
+  return descriptor;
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Декораторы в TypeScript</h2>
+                <p>TypeScript поддерживает декораторы начиная с версии 1.5</p>
+                <p>Требуется включить:</p>
+                <pre><code class="json">{
+  "compilerOptions": {
+    "experimentalDecorators": true
+  }
+}</code></pre>
+                <p>Пример использования в TS:</p>
+                <pre><code class="typescript">@sealed
+class Greeter {
+  @format("Hello, %s")
+  greet(name: string) {
+    return `Hello, ${name}`;
+  }
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Старые и новые декораторы в TypeScript</h2>
+                <p>TypeScript поддерживает обе версии декораторов:</p>
+                <ul>
+                    <li><strong>Старые декораторы (Legacy)</strong> - совместимость с предыдущими версиями</li>
+                    <li><strong>Новые декораторы (Stage 3)</strong> - современная спецификация</li>
+                </ul>
+                <p>Настройка:</p>
+                <pre><code class="json">{
+  "compilerOptions": {
+    "experimentalDecorators": true,
+    "useDefineForClassFields": true
+  }
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Сравнение подходов в TypeScript</h2>
+                <table>
+                    <tr>
+                        <th>Подход</th>
+                        <th>Описание</th>
+                        <th>Совместимость</th>
+                        <th>Применение</th>
+                    </tr>
+                    <tr>
+                        <td>Старые декораторы</td>
+                        <td>Используют функции как декораторы</td>
+                        <td>ES5/ES6</td>
+                        <td>Совместимость с существующим кодом</td>
+                    </tr>
+                    <tr>
+                        <td>Новые декораторы</td>
+                        <td>Современная спецификация (Stage 3)</td>
+                        <td>ES2020+</td>
+                        <td>Будущее TypeScript</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section>
+                <h2>Примеры декораторов в TypeScript</h2>
+                <p>Старый стиль:</p>
+                <pre><code class="typescript">function sealed(constructor: Function) {
+  Object.seal(constructor);
+}
+
+@sealed
+class MyClass {
+  // ...
+}</code></pre>
+                <p>Новый стиль (Stage 3):</p>
+                <pre><code class="typescript">function sealed(target: Function) {
+  Object.seal(target);
+}
+
+@sealed
+class MyClass {
+  // ...
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Особенности TypeScript</h2>
+                <ul>
+                    <li>Строгая типизация для декораторов</li>
+                    <li>Поддержка метаданных через reflect-metadata</li>
+                    <li>Полная совместимость с ES6+</li>
+                    <li>Удобная интеграция с DI-контейнерами</li>
+                    <li>Поддержка как старых, так и новых декораторов</li>
+                </ul>
+                <p>Декораторы в TypeScript можно использовать для:</p>
+                <ul>
+                    <li>DI (Dependency Injection)</li>
+                    <li>Валидации</li>
+                    <li>Метаданных</li>
+                    <li>ORM</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Сравнение стандартов</h2>
+                <table>
+                    <tr>
+                        <th>Версия</th>
+                        <th>Поддержка</th>
+                        <th>Синтаксис</th>
+                        <th>Статус</th>
+                    </tr>
+                    <tr>
+                        <td>ES6</td>
+                        <td>Транспиляция</td>
+                        <td>Декораторы</td>
+                        <td>Сообщество</td>
+                    </tr>
+                    <tr>
+                        <td>ES2016-2019</td>
+                        <td>Предложение</td>
+                        <td>Декораторы</td>
+                        <td>Разработка</td>
+                    </tr>
+                    <tr>
+                        <td>ES2020+</td>
+                        <td>Stage 3</td>
+                        <td>Декораторы</td>
+                        <td>Разработка</td>
+                    </tr>
+                    <tr>
+                        <td>TypeScript</td>
+                        <td>Реализация</td>
+                        <td>Декораторы</td>
+                        <td>Готово</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section>
+                <h2>Современное применение</h2>
+                <p>Сейчас декораторы активно используются в:</p>
+                <ul>
+                    <li>TypeScript приложениях</li>
+                    <li>DI контейнерах (InversifyJS, Angular)</li>
+                    <li>ORM библиотеках</li>
+                    <li>Валидационных библиотеках</li>
+                    <li>API фреймворках</li>
+                </ul>
+                <p>В чистом JavaScript декораторы пока не входят в стандарт, но есть поддержка через транспиляцию</p>
+            </section>
+
+            <section>
+                <h2>История декораторов: Итерация 1 - Legacy Decorators</h2>
+                <p>Первая и самая простая инициализация декораторов:</p>
+                <ul>
+                    <li>Самые простые и популярные в настоящее время</li>
+                    <li>Используются в TypeScript и библиотеках (MobX)</li>
+                    <li>Декораторы - обычные функции</li>
+                    <li>Для классов: (target) - конструктор класса</li>
+                    <li>Для методов: (target, key, descriptor)</li>
+                </ul>
+                <pre><code class="javascript">function enumerable(target, key, descriptor) {
+    descriptor.enumerable = true;
+    return descriptor;
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>История декораторов: Итерация 2 - Enhanced Decorators</h2>
+                <p>Расширенные декораторы с улучшенной функциональностью:</p>
+                <ul>
+                    <li>Улучшенные дескрипторы с дополнительными свойствами</li>
+                    <li>Новые свойства: kind, key, placement</li>
+                    <li>Поддержка хуков и дополнительных дескрипторов</li>
+                    <li>Больше контроля над определениями</li>
+                </ul>
+                <pre><code class="javascript">function enumerable(descriptor) {
+    descriptor.enumerable = true;
+    return descriptor;
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>История декораторов: Итерация 3 - Static Decorators</h2>
+                <p>Статические декораторы - попытка упростить реализацию:</p>
+                <ul>
+                    <li>Декораторы теперь объявляются с ключевым словом <code>decorator</code></li>
+                    <li>Используются встроенные примитивы: <code>@wrap</code>, <code>@initialize</code>, <code>@register</code></li>
+                    <li>Композиция декораторов</li>
+                </ul>
+                <pre><code class="javascript">decorator @enumerable {
+  @register((target, name) => {
+    const descriptor = Object.getOwnPropertyDescriptor(target, name)
+    Object.defineProperty(target, name, { ...descriptor, enumerable: true })
+  })
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>История декораторов: Итерация 4 - Proposed Decorators</h2>
+                <p>Текущая (финальная) версия декораторов (Stage 3):</p>
+                <ul>
+                    <li>Возвращение к простому подходу функций</li>
+                    <li>Декораторы получают target и context</li>
+                    <li>Нет доступа к дескрипторам</li>
+                    <li>Использование хуков для инициализации</li>
+                </ul>
+                <pre><code class="javascript">function enumerable(target, context) {
+    context.addInitializer(function () {
+        Object.defineProperty(this.constructor.prototype, context.name, { enumerable: true })
+    })
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Старые ("Legacy") декораторы в TypeScript</h2>
+                <p>Старые декораторы TypeScript:</p>
+                <ul>
+                    <li>Нестандартные, появились до стандарта ES</li>
+                    <li>Используются в Angular, NestJS, InversifyJS</li>
+                    <li>Требуют настройки: <code>experimentalDecorators</code> и <code>emitDecoratorMetadata</code></li>
+                    <li>Сигнатура: <code>function Decorator(target, key, descriptor)</code></li>
+                </ul>
+                <pre><code class="typescript">function sealed(target: Function) {
+  Object.seal(target);
+}
+
+@sealed
+class MyClass {
+  // ...
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Новые Stage 3 декораторы ECMAScript</h2>
+                <p>Новые официальные декораторы JavaScript:</p>
+                <ul>
+                    <li>Современный стандарт (Stage 3)</li>
+                    <li>Сигнатура: <code>function decorator(value, context)</code></li>
+                    <li>Используют объект <code>context</code> вместо дескрипторов</li>
+                </ul>
+                <pre><code class="typescript">function logged(value, context) {
+  console.log(context.kind);
+  return function (...args) {
+    console.log('call');
+    return value.call(this, ...args);
+  };
+}
+
+@logged
+class Test {
+  hello() {
+    console.log('hello');
+  }
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Ключевые различия</h2>
+                <table>
+                    <tr>
+                        <th>Параметр</th>
+                        <th>Старые декораторы</th>
+                        <th>Новые декораторы</th>
+                    </tr>
+                    <tr>
+                        <td>Сигнатура</td>
+                        <td><code>target, key, descriptor</code></td>
+                        <td><code>value, context</code></td>
+                    </tr>
+                    <tr>
+                        <td>Доступ к метаданным</td>
+                        <td>Через <code>reflect-metadata</code></td>
+                        <td>Не поддерживается полностью</td>
+                    </tr>
+                    <tr>
+                        <td>Параметры методов</td>
+                        <td>Поддерживаются</td>
+                        <td>Не поддерживаются</td>
+                    </tr>
+                    <tr>
+                        <td>Контекст</td>
+                        <td>Дескрипторы</td>
+                        <td>Объект context</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section>
+                <h2>Объект контекста (context)</h2>
+                <p>В новых декораторах доступен подробный объект context:</p>
+                <pre><code class="typescript">{
+  kind: "method",
+  name: "hello",
+  static: false,
+  private: false,
+  addInitializer() {}
+}</code></pre>
+                <p>Это заменяет старые параметры:</p>
+                <ul>
+                    <li><code>target</code> → <code>context</code></li>
+                    <li><code>propertyKey</code> → <code>context.name</code></li>
+                    <li><code>descriptor</code> → <code>context</code></li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Метаданные в декораторах</h2>
+                <p><strong>Старые декораторы:</strong></p>
+                <ul>
+                    <li>Используют <code>emitDecoratorMetadata</code></li>
+                    <li>Поддерживают <code>Reflect.getMetadata()</code></li>
+                    <li>База для DI-контейнеров (Angular, NestJS, InversifyJS)</li>
+                </ul>
+                <p><strong>Новые декораторы:</strong></p>
+                <ul>
+                    <li>Не поддерживают метаданные полностью</li>
+                    <li>API метаданных ещё не стандартизирован</li>
+                    <li>Пока не совместимы с экосистемой DI</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Совместимость и экосистема</h2>
+                <p>Текущее состояние TypeScript:</p>
+                <ul>
+                    <li>Старые декораторы по-прежнему основа экосистемы</li>
+                    <li>Angular, NestJS, InversifyJS используют старые</li>
+                    <li>Новые декораторы постепенно становятся дефолтным направлением</li>
+                    <li>Несовместимость между двумя системами</li>
+                </ul>
+                <p>Причина боли в экосистеме:</p>
+                <ul>
+                    <li>Декораторы появились до стандарта</li>
+                    <li>Экосистема построена на старых декораторах</li>
+                    <li>Новый стандарт несовместим со старым</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Проблемы перехода</h2>
+                <p>Проблемы при переходе на новые декораторы:</p>
+                <ul>
+                    <li>Отсутствие параметров методов (<code>@decorator param</code>)</li>
+                    <li>Нет <code>emitDecoratorMetadata</code></li>
+                    <li>Отсутствие старого API дескрипторов</li>
+                    <li>Несовместимость с DI-контейнерами</li>
+                </ul>
+                <p>Пример:</p>
+                <pre><code class="typescript">// Старый стиль (работает)
+class Test {
+  method(@Inject() dep) {}
+}
+
+// Новый стиль (не работает)
+class Test {
+  method(@decorator dep) {} // Параметры не поддерживаются
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Состояние TypeScript</h2>
+                <p>TypeScript 5+:</p>
+                <ul>
+                    <li>Поддерживает Stage 3 декораторы</li>
+                    <li>Старые декораторы не исчезли</li>
+                    <li>Две разные модели декораторов</li>
+                    <li>Переходный период в экосистеме</li>
+                </ul>
+                <p>Настройка:</p>
+                <pre><code class="json">{
+  "experimentalDecorators": true // Старые декораторы
+  // Новые декораторы требуют других настроек
+}</code></pre>
+            </section>
+
+            <section>
+                <h2>Текущая экосистема</h2>
+                <table>
+                    <tr>
+                        <th>Технология</th>
+                        <th>Использует</th>
+                    </tr>
+                    <tr>
+                        <td>Angular</td>
+                        <td>Старые декораторы</td>
+                    </tr>
+                    <tr>
+                        <td>NestJS</td>
+                        <td>Старые декораторы</td>
+                    </tr>
+                    <tr>
+                        <td>InversifyJS</td>
+                        <td>Старые декораторы</td>
+                    </tr>
+                    <tr>
+                        <td>Stage 3 standard</td>
+                        <td>Новая модель</td>
+                    </tr>
+                    <tr>
+                        <td>reflect-metadata</td>
+                        <td>Старая экосистема</td>
+                    </tr>
+                </table>
+            </section>
+
+            <section>
+                <h2>Ссылки</h2>
+                <p>Дополнительная информация:</p>
+                <ul>
+                    <li><a href="https://senocular.github.io/articles/js_history_of_decorators.html" target="_blank">A Brief History of Decorators in JavaScript</a></li>
+                    <li><a href="https://github.com/tc39/proposal-decorators" target="_blank">Decorators Proposal</a></li>
+                    <li><a href="https://www.typescriptlang.org/docs/handbook/decorators.html" target="_blank">TypeScript Decorators</a></li>
+                    <li><a href="https://devblogs.microsoft.com/typescript/announcing-typescript-5-0/" target="_blank">TypeScript 5.0 Release Notes</a></li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Заключение</h2>
+                <ul>
+                    <li>Декораторы были частью ES7, но не вошли в стандарт</li>
+                    <li>Текущая реализация находится на Stage 3</li>
+                    <li>TypeScript предоставляет полную поддержку декораторов</li>
+                    <li>В ES6/ES2015 использовались транспиляции</li>
+                    <li>Декораторы могут улучшить читаемость и поддержку кода</li>
+                    <li>История показывает эволюцию к более простым решениям</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Спасибо за внимание!</h2>
+                <p>Вопросы?</p>
+            </section>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/plugin/highlight/highlight.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            slideNumber: true,
+            plugins: [RevealHighlight()]
+        });
+    </script>
+</body>
+
+</html>
